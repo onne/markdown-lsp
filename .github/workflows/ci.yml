@@ -34,12 +34,19 @@ jobs:
           done
           echo "All hooks have valid syntax ✓"
 
-      # Install Marksman LSP
-      - name: Install Marksman
+      # Setup .NET 9 SDK to build Marksman from source
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      # Clone and Build Marksman LSP from source to avoid supply chain attacks
+      - name: Build Marksman from Source
         run: |
-          curl -L https://github.com/artempyanykh/marksman/releases/latest/download/marksman-linux-x64 -o marksman
-          chmod +x marksman
-          sudo mv marksman /usr/local/bin/
+          git clone --depth 1 --branch 2026-01-28 https://github.com/artempyanykh/marksman.git
+          cd marksman
+          dotnet publish -c Release -o publish
+          sudo cp publish/marksman /usr/local/bin/
           marksman --version
 
       # Run hooks against test file
